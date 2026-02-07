@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QR LifeCard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      scroll-behavior: smooth;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #e0f7fa, #f0f4c3);
+      color: #333;
+    }
+
+    header {
+      width: 100%;
+      background: #ffffffcc;
+      backdrop-filter: blur(10px);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #d32f2f;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .nav-buttons a {
+      text-decoration: none;
+      font-size: 1rem;
+      padding: 8px 18px;
+      border-radius: 20px;
+      color: white;
+      background: #00c853;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .nav-buttons a:hover {
+      background: #00a043;
+      transform: scale(1.05);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .hamburger div {
+      width: 25px;
+      height: 3px;
+      background-color: #333;
+      margin: 4px;
+      transition: all 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+      .nav-buttons {
+        position: absolute;
+        top: 70px;
+        right: 20px;
+        background: #ffffffee;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 200px;
+        padding: 15px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        display: none;
+      }
+
+      .nav-buttons.show {
+        display: flex;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+    }
+
+    .hero {
+      height: 100vh;
+      padding-top: 80px;
+      background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+        url('https://images.unsplash.com/photo-1613326367421-3702e0627031?auto=format&fit=crop&w=1950&q=80') center/cover;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      animation: fadeInDown 1s ease-out;
+    }
+    .hero p {
+      margin-top: 20px;
+      font-size: 1.5rem;
+      max-width: 600px;
+      animation: fadeInUp 1.5s ease-out;
+    }
+    .hero button {
+      margin-top: 40px;
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      border: none;
+      background: #ff5252;
+      color: white;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+      animation: fadeInUp 2s ease-out;
+    }
+    .hero button:hover {
+      background: #d50000;
+      transform: scale(1.05);
+    }
+
+    .section {
+      padding: 80px 20px;
+      max-width: 1000px;
+      margin: auto;
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.8s ease-out;
+    }
+
+    .section.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      color: #0277bd;
+    }
+
+    .section p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .feature {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature h3 {
+      margin-bottom: 10px;
+      color: #d32f2f;
+    }
+
+    .cta {
+      text-align: center;
+      padding: 60px 20px;
+      background: #263238;
+      color: white;
+    }
+
+    .cta button {
+      margin-top: 20px;
+      padding: 14px 30px;
+      font-size: 1.2rem;
+      background: #00c853;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .cta button:hover {
+      background: #00a043;
+      transform: scale(1.05);
+    }
+
+    footer {
+      background: #263238;
+      color: #ccc;
+      padding: 60px 20px 30px;
+    }
+
+    .footer-container {
+      max-width: 1000px;
+      margin: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .footer-column {
+      flex: 1 1 250px;
+      margin-bottom: 20px;
+    }
+
+    .footer-column h3, .footer-column h4 {
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .footer-column p, .footer-column a {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #ccc;
+      text-decoration: none;
+    }
+
+    .footer-column a:hover {
+      color: #00c853;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.85rem;
+      color: #aaa;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header>
+    <div class="logo">QR LifeCard</div>
+
+    <!-- Hamburger icon -->
+    <div class="hamburger" onclick="toggleMenu()">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-buttons" id="nav-menu">
+      <a href="profile.html">Profile</a>
+      <a href="family.html">Family Info</a>
+      <a href="loginsignup.html">Login</a>
+      <a href="logout.html">Signout</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>Welcome to QR LifeCard</h1>
+    <p>A quick scan can save a life. Store your medical info securely and accessibly with a QR code.</p>
+    <button onclick="window.location.href='form.html'">Begin Now</button>
+  </section>
+
+  <!-- Main Sections -->
+  <section class="section" id="idea">
+    <h2>The Idea</h2>
+    <p>In emergencies, access to vital medical information can save lives. QR LifeCard offers a secure, scannable QR code containing health info like allergies, blood type, and emergency contacts.</p>
+  </section>
+
+  <section class="section" id="features">
+    <h2>Features</h2>
+    <div class="features">
+      <div class="feature">
+        <h3>QR Access</h3>
+        <p>Scan to access emergency data instantly from a sticker, keychain, or mobile device.</p>
+      </div>
+      <div class="feature">
+        <h3>Encrypted & Secure</h3>
+        <p>Your data is stored safely with encryption and limited access options.</p>
+      </div>
+      <div class="feature">
+        <h3>Customizable</h3>
+        <p>Add allergies, medications, health conditions, and ICE contacts easily.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="benefits">
+    <h2>Who Can Use It?</h2>
+    <p>Perfect for delivery riders, senior citizens, children, or anyone with medical needs. A small QR sticker or card can make a huge difference in emergencies.</p>
+  </section>
+
+  <section class="cta">
+    <h2>Get Started with QR LifeCard</h2>
+    <p>Create your own LifeCard and ensure your medical details are always a scan away.</p>
+    <button onclick="window.location.href='form.html'">Begin Now</button>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-column">
+        <h3>QR LifeCard</h3>
+        <p>Your health, one scan away. Stay safe, stay prepared.</p>
+      </div>
+      <div class="footer-column">
+        <h4>Quick Links</h4>
+        <a href="#idea">The Idea</a><br>
+        <a href="#features">Features</a><br>
+        <a href="#benefits">Who Can Use</a>
+      </div>
+      <div class="footer-column">
+        <h4>Contact</h4>
+        <p>Email: support@qrlifecard.com</p>
+        <p>Phone: +91-9999999999</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2025 QR LifeCard. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    // Reveal sections on scroll
+    const sections = document.querySelectorAll('.section');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    sections.forEach(section => observer.observe(section));
+
+    // Hamburger toggle
+    function toggleMenu() {
+      document.getElementById("nav-menu").classList.toggle("show");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Generator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(to right, #d1c4e9, #b2dfdb);
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    #qrcode {
+      margin: 30px 0;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      background: #00796b;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #004d40;
+    }
+    #download-link {
+      margin-top: 20px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Your Emergency QR Code</h1>
+  <div id="qrcode"></div>
+  <button onclick="generateQRCode()">Generate QR</button>
+  <a id="download-link" download="qr-code.png">Download QR Code</a>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+  <script>
+    function generateQRCode() {
+      const info = {
+        name: "John Doe",
+        bloodType: "O+",
+        allergies: "Penicillin",
+        emergencyContact: "+1234567890"
+      };
+
+      const encodedData = encodeURIComponent(JSON.stringify(info));
+      const targetURL = `https://yourdomain.com/emergency.html?data=${encodedData}`;
+
+      const qr = new QRious({
+        element: document.getElementById('qrcode'),
+        value: targetURL,
+        size: 250,
+        level: 'H'
+      });
+
+      const img = document.querySelector('#qrcode canvas');
+      if (img) {
+        const link = document.getElementById('download-link');
+        link.href = img.toDataURL();
+        link.style.display = 'inline-block';
+      }
+    }
+  </script>
+</body>
+</html>

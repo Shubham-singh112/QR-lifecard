@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Profile - QR LifeCard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #dce35b, #45b649);
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #333;
+    }
+
+    .profile-container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      width: 90%;
+      max-width: 500px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .field span, .field input {
+      font-size: 16px;
+      width: 100%;
+    }
+
+    .field input {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .buttons button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #editBtn {
+      background-color: #007bff;
+      color: white;
+    }
+
+    #saveBtn {
+      background-color: #28a745;
+      color: white;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-container">
+    <h1>User Profile</h1>
+    <div class="field">
+      <label>Full Name</label>
+      <span id="displayName"></span>
+      <input type="text" id="inputName" />
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <span id="displayEmail"></span>
+      <input type="email" id="inputEmail" />
+    </div>
+    <div class="field">
+      <label>Phone</label>
+      <span id="displayPhone"></span>
+      <input type="text" id="inputPhone" />
+    </div>
+    <div class="field">
+      <label>Blood Type</label>
+      <span id="displayBlood"></span>
+      <input type="text" id="inputBlood" />
+    </div>
+    <div class="buttons">
+      <button id="editBtn" onclick="toggleEdit(true)">Edit</button>
+      <button id="saveBtn" onclick="saveChanges()">Save</button>
+    </div>
+  </div>
+
+  <script>
+    // Load from localStorage on page load
+    window.onload = function () {
+      const profile = JSON.parse(localStorage.getItem("profileData")) || {
+        name: "Abhishek Kumar",
+        email: "abhi@example.com",
+        phone: "+91-1234567890",
+        blood: "O+"
+      };
+      populateProfile(profile);
+    };
+
+    function populateProfile(profile) {
+      document.getElementById("displayName").textContent = profile.name;
+      document.getElementById("displayEmail").textContent = profile.email;
+      document.getElementById("displayPhone").textContent = profile.phone;
+      document.getElementById("displayBlood").textContent = profile.blood;
+
+      document.getElementById("inputName").value = profile.name;
+      document.getElementById("inputEmail").value = profile.email;
+      document.getElementById("inputPhone").value = profile.phone;
+      document.getElementById("inputBlood").value = profile.blood;
+    }
+
+    function toggleEdit(editing) {
+      const spans = document.querySelectorAll("span");
+      const inputs = document.querySelectorAll("input");
+
+      spans.forEach(span => span.style.display = editing ? "none" : "inline");
+      inputs.forEach(input => input.style.display = editing ? "block" : "none");
+
+      document.getElementById("editBtn").style.display = editing ? "none" : "inline-block";
+      document.getElementById("saveBtn").style.display = editing ? "inline-block" : "none";
+    }
+
+    function saveChanges() {
+      const profile = {
+        name: document.getElementById("inputName").value,
+        email: document.getElementById("inputEmail").value,
+        phone: document.getElementById("inputPhone").value,
+        blood: document.getElementById("inputBlood").value
+      };
+
+      localStorage.setItem("profileData", JSON.stringify(profile));
+      populateProfile(profile);
+      toggleEdit(false);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Info</title>
+  <style>
+    /* Base styles */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #fff5f5;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      padding: 24px;
+      max-width: 400px;
+      width: 90%;
+      text-align: left;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.75rem;
+      color: #c62828;
+      text-align: center;
+    }
+    .info-item {
+      margin-bottom: 16px;
+    }
+    .info-item label {
+      font-weight: bold;
+      color: #555;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .info-item span {
+      font-size: 1.1rem;
+      color: #212121;
+    }
+    .call-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background-color: #d32f2f;
+      color: #ffffff;
+      padding: 12px 0;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 1rem;
+      margin-top: 20px;
+      transition: background-color 0.3s ease;
+    }
+    .call-btn:hover {
+      background-color: #b71c1c;
+    }
+    .warning {
+      font-size: 0.9rem;
+      color: #e64a19;
+      margin-top: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="infoContainer">
+    <h1>🚨 Emergency Info</h1>
+    <div id="content">
+      <p>Loading information...</p>
+    </div>
+    <div class="warning">
+      ⚠️ Provided by user. Verify if possible.
+    </div>
+  </div>
+
+  <script>
+    // Read 'data' parameter from URL
+    function getDataParam() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('data');
+    }
+
+    // Render emergency info
+    function renderInfo() {
+      const param = getDataParam();
+      const container = document.getElementById('content');
+      if (!param) {
+        container.innerHTML = '<p>No emergency data found.</p>';
+        return;
+      }
+      try {
+        const info = JSON.parse(decodeURIComponent(param));
+        container.innerHTML = `
+          <div class="info-item">
+            <label>Name:</label>
+            <span>${info.name}</span>
+          </div>
+          <div class="info-item">
+            <label>Blood Group:</label>
+            <span>${info.bloodType}</span>
+          </div>
+          <div class="info-item">
+            <label>Allergies:</label>
+            <span>${info.allergies || 'None'}</span>
+          </div>
+          <div class="info-item">
+            <label>Emergency Contact:</label>
+            <span>${info.emergencyContact}</span>
+          </div>
+          <a href="tel:${info.emergencyContact}" class="call-btn">Call Now</a>
+        `;
+      } catch (e) {
+        container.innerHTML = '<p>Invalid or corrupted data.</p>';
+      }
+    }
+
+    // Initialize
+    renderInfo();
+  </script>
+</body>
+</html>
